@@ -1,6 +1,10 @@
-import { EMPTY_VALUE, pieces } from "../consts";
+import { EMPTY_VALUE } from "../consts";
 import type { Cell, FinalCell } from "../types";
-import { gridValToColor } from "../utils";
+
+export function pieceAfterMove(piece: number, finalRow: number) {
+  // The low bit distinguishes each color's king from its man.
+  return finalRow === 0 || finalRow === 7 ? piece | 1 : piece;
+}
 
 export class GridUpdate {
   indices: Cell;
@@ -17,10 +21,7 @@ export class GridUpdate {
     ...remove: GridUpdate[]
   ) {
     const { finalRow, finalColumn } = final;
-    const piece =
-      finalRow === 0 || finalRow === 7
-        ? pieces.indexOf(`${gridValToColor[finalVal]}-king`)
-        : finalVal;
+    const piece = pieceAfterMove(finalVal, finalRow);
     return [new GridUpdate(finalRow, finalColumn, piece), ...remove];
   }
 }
