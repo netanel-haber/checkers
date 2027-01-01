@@ -1,5 +1,6 @@
-import { EMPTY_VALUE } from "../consts";
+import { EMPTY_VALUE, pieces } from "../consts";
 import type { Cell, FinalCell } from "../types";
+import { gridValToColor } from "../utils";
 
 export class GridUpdate {
   indices: Cell;
@@ -15,16 +16,16 @@ export class GridUpdate {
     finalVal: number,
     ...remove: GridUpdate[]
   ) {
-    const updates = [];
-    updates.push(new GridUpdate(final.finalRow, final.finalColumn, finalVal));
-    for (const { indices } of remove) {
-      updates.push(new GridUpdate(indices.row, indices.column));
-    }
-    return updates;
+    const { finalRow, finalColumn } = final;
+    const piece =
+      finalRow === 0 || finalRow === 7
+        ? pieces.indexOf(`${gridValToColor[finalVal]}-king`)
+        : finalVal;
+    return [new GridUpdate(finalRow, finalColumn, piece), ...remove];
   }
 }
 
-export type PotentialMoves = Array<{
+export type PotentialMove = {
   finalCell: Cell;
   updates: GridUpdate[];
-}>;
+};

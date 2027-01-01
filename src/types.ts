@@ -35,7 +35,7 @@ export type EventCoords = {
   clientY: number;
 };
 
-export type SerializedState = { grid: string; turn: Color };
+export type SerializedState = { grid: string; turn: Color; flaggedCell?: Cell };
 
 export type StateControllers = {
   handleMove: (a: number, b: number, c: number, d: number) => void;

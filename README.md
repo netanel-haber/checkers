@@ -6,6 +6,7 @@ Now with Vite.
 **Features:**
 
 - Mobile support
+- Computer opponent with adjustable search depth
 - Tiny bundle: (3.5gzipped)
 - undo/redo (arrows or buttons)
 - state is serializable and shareable
@@ -14,4 +15,3 @@ Now with Vite.
 **Todo:**
 
 - Websockets
-- AI - This has a bug with flagged cells.

@@ -1,69 +1,12 @@
-import { EMPTY_VALUE, eatingDys, movingDys, pieces } from "../consts";
-import type {
-  Cell,
-  Color,
-  FinalCell,
-  Grid,
-  Move,
-  SerializedState,
-  StartCell,
-} from "../types";
-import { forEachCell, gridValToColor, oppositeColor } from "../utils";
-import { GridUpdate, type PotentialMoves } from "./GridUpdate";
-
-export function generateGridUpdatesForMoveIfLegal(
-  boardState: BoardState,
-  { finalRow, finalColumn, startRow, startColumn }: FinalCell & StartCell,
-) {
-  const logicalMoves = allLogicalLegalMovesForCell(boardState, {
-    startRow,
-    startColumn,
-  });
-  const specificMove = logicalMoves.find(
-    ({ finalCell }) =>
-      finalCell.row === finalRow && finalCell.column === finalColumn,
-  );
-  if (specificMove == null) return [];
-
-  const { updates } = specificMove;
-
-  if ((finalRow === 7 || finalRow === 0) && updates.length > 0) {
-    updates.push(
-      new GridUpdate(
-        finalRow,
-        finalColumn,
-        pieces.indexOf(
-          `${gridValToColor[boardState.grid[startRow][startColumn]]}-king`,
-        ),
-      ),
-    );
-  }
-
-  return updates;
-}
-
-function allLogicalLegalMovesForCell(
-  { grid, turn }: BoardState,
-  { startRow, startColumn }: StartCell,
-) {
-  const startCell = grid[startRow][startColumn];
-  if (startCell === EMPTY_VALUE || gridValToColor[startCell] !== turn) {
-    return [];
-  }
-  return isThereAnEatingPossibilityForGivenColor(
-    grid,
-    gridValToColor[grid[startRow][startColumn]],
-  )
-    ? allLegalEatingMovesForCell(grid, startRow, startColumn)
-    : allLegalNonEatingMovesForCell(grid, startRow, startColumn);
-}
-
-function isThereAnEatingPossibilityForGivenColor(grid: Grid, color?: Color) {
-  return allCellsForColor(grid, color).some(
-    ({ row, column }) =>
-      allLegalEatingMovesForCell(grid, row, column).length > 0,
-  );
-}
+import { EMPTY_VALUE, eatingDys, movingDys } from "../consts";
+import type { Cell, Color, Grid, Move, SerializedState } from "../types";
+import {
+  computeGridFromString,
+  forEachCell,
+  gridValToColor,
+  oppositeColor,
+} from "../utils";
+import { GridUpdate, type PotentialMove } from "./GridUpdate";
 
 export function allLegalEatingMovesForCell(
   grid: Grid,
@@ -71,7 +14,7 @@ export function allLegalEatingMovesForCell(
   startColumn: number,
 ) {
   const eatingDxs = [2, -2];
-  const possibleEatings: PotentialMoves = [];
+  const possibleEatings: PotentialMove[] = [];
   const startCell = grid[startRow][startColumn];
 
   if (startCell === EMPTY_VALUE) {
@@ -115,7 +58,7 @@ export function allLegalEatingMovesForCell(
   return possibleEatings;
 }
 
-function allCellsForColor(grid: Grid, color?: Color) {
+function allCellsForColor(grid: Grid, color: Color) {
   const cells: Cell[] = [];
   forEachCell((row: number, column: number) => {
     if (gridValToColor[grid[row][column]] === color) {
@@ -151,7 +94,7 @@ function allLegalNonEatingMovesForCell(
 ) {
   const movingDxs = [1, -1];
 
-  const possibleMovings: PotentialMoves = [];
+  const possibleMovings: PotentialMove[] = [];
   const startCell = grid[startRow][startColumn];
   if (startCell === EMPTY_VALUE) {
     return possibleMovings;
@@ -213,51 +156,60 @@ export class BoardState {
     });
   }
 
-  updateFlaggedCell(flaggedCell?: Cell) {
-    return new BoardState({ ...this, flaggedCell });
-  }
-
-  updateLastMove(lastMove: Move) {
-    return new BoardState({ ...this, lastMove });
-  }
-
-  updateCurrentTurn() {
+  afterMove(start: Cell, { finalCell, updates }: PotentialMove) {
+    const grid = BoardState.computeGrid(this.grid, updates);
+    const { row: startRow, column: startColumn } = start;
+    const { row: finalRow, column: finalColumn } = finalCell;
+    const continueJump =
+      Math.abs(finalRow - startRow) === 2 &&
+      allLegalEatingMovesForCell(grid, finalRow, finalColumn).length > 0;
     return new BoardState({
-      ...this,
-      grid: this.grid,
-      turn: oppositeColor(this.turn),
+      grid,
+      turn: continueJump ? this.turn : oppositeColor(this.turn),
+      flaggedCell: continueJump ? finalCell : undefined,
+      lastMove: { startRow, startColumn, finalRow, finalColumn },
     });
   }
 
+  tryMove({ startRow, startColumn, finalRow, finalColumn }: Move) {
+    const move = this.movesFrom(startRow, startColumn).find(
+      ({ finalCell }) =>
+        finalCell.row === finalRow && finalCell.column === finalColumn,
+    );
+    if (move)
+      return this.afterMove({ row: startRow, column: startColumn }, move);
+    return undefined;
+  }
+
   getAllLegalMovesForColor() {
-    return this.effectivePieces
-      .map(
-        (cell) =>
-          [
-            cell,
-            allLogicalLegalMovesForCell(this, {
-              startRow: cell.row,
-              startColumn: cell.column,
-            }),
-          ] as const,
-      )
-      .filter(([, moves]) => moves.length);
+    const cells = this.flaggedCell
+      ? [this.flaggedCell]
+      : allCellsForColor(this.grid, this.turn);
+    const collect = (generate: typeof allLegalEatingMovesForCell) =>
+      cells
+        .map(
+          (cell) => [cell, generate(this.grid, cell.row, cell.column)] as const,
+        )
+        .filter(([, moves]) => moves.length);
+    const jumps = collect(allLegalEatingMovesForCell);
+    if (this.flaggedCell || jumps.length) return jumps;
+    return collect(allLegalNonEatingMovesForCell);
   }
 
   get piecesThatCanMove() {
-    return this.effectivePieces.filter(
-      ({ row, column }) => this.getLegalTargets(row, column).length,
+    return this.getAllLegalMovesForColor().map(([cell]) => cell);
+  }
+
+  private movesFrom(row: number, column: number) {
+    return (
+      this.getAllLegalMovesForColor().find(
+        ([cell]) => cell.row === row && cell.column === column,
+      )?.[1] ?? []
     );
   }
 
-  private get effectivePieces() {
-    return this.flaggedCell != null
-      ? [this.flaggedCell]
-      : allCellsForColor(this.grid, this.turn);
-  }
-
   getLegalTargets(startRow: number, startColumn: number) {
-    return allLogicalLegalMovesForCell(this, { startRow, startColumn }).map(
+    return this.movesFrom(startRow, startColumn).map(
       ({ finalCell }) => finalCell,
     );
   }
@@ -282,17 +234,23 @@ export class BoardState {
         })
         .join("\n"),
       turn: this.turn,
+      flaggedCell: this.flaggedCell,
     };
   }
 
-  /**
-   * From serialized state, in worker
-   */
-  static deserialize(
-    serialized: {
-      [K in keyof BoardState]: BoardState[K];
-    },
-  ): BoardState {
-    return new BoardState(serialized);
+  static deserialize({ grid, turn, flaggedCell }: SerializedState) {
+    const board = new BoardState({ grid: computeGridFromString(grid), turn });
+    if (flaggedCell) {
+      const { row, column } = flaggedCell;
+      if (
+        Number.isInteger(row) &&
+        Number.isInteger(column) &&
+        gridValToColor[board.grid[row]?.[column]] === turn &&
+        allLegalEatingMovesForCell(board.grid, row, column).length
+      ) {
+        board.flaggedCell = flaggedCell;
+      }
+    }
+    return board;
   }
 }
