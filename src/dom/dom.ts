@@ -1,5 +1,5 @@
 import type { BoardState } from "../classes/BoardState";
-import { colors, EMPTY_VALUE, pieces } from "../consts";
+import { COMPUTER, colors, EMPTY_VALUE, pieces } from "../consts";
 import { stack } from "../stack";
 import type {
   Cell,
@@ -12,10 +12,6 @@ import { forEachCell } from "../utils";
 export const values = {
   ai: true,
   depth: 5,
-  toggleAi() {
-    this.ai = !this.ai;
-    return this.ai;
-  },
 };
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => {
@@ -50,11 +46,6 @@ const mouseover = add("mouseover");
 const touchstart = add("touchstart");
 const change = add("change");
 
-change(depth, (e) => {
-  const { valueAsNumber } = e.target as HTMLInputElement;
-  values.depth = valueAsNumber;
-});
-
 const LEGAL_TARGET = "legal-target";
 const CAN_MOVE = "can-move";
 export const MOVE_SOURCE = "move-source";
@@ -88,7 +79,9 @@ const renderClasses = (
   undo.disabled = stack.isEmpty;
   redo.disabled = stack.isEnd;
   const isLegalTargetForHoveredCell = createCellInListChecker(legalTargets);
-  const canMove = createCellInListChecker(piecesThatCanMove);
+  const canMove = createCellInListChecker(
+    values.ai && turn === COMPUTER ? [] : piecesThatCanMove,
+  );
   forEachDomCell((row, column, domCell) => {
     const cellVal = grid[row][column];
     const piece = pieceClasses[cellVal];
@@ -266,9 +259,14 @@ export const dom = {
   registerDrag(controllers: StateControllers) {
     createDrag(controllers);
   },
-  registerAi(onToggle: (ai: boolean) => void) {
+  registerAi(onChange: VoidFunction) {
     click(ai, () => {
-      onToggle(values.toggleAi());
+      values.ai = ai.checked;
+      onChange();
+    });
+    change(depth, () => {
+      values.depth = depth.valueAsNumber;
+      onChange();
     });
   },
 };

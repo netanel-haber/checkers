@@ -1,9 +1,10 @@
-import type { SerializedState } from "../types";
+import { Color, type SerializedState } from "../types";
 import { defaultSetup } from "../utils";
 
 const STATE = "state";
 const GRID = "grid";
 const TURN = "turn";
+const FLAGGED_CELL = "flaggedCell";
 const { pathname, href } = window.location;
 
 const fromLocalStorage = () => {
@@ -15,22 +16,36 @@ const fromLocalStorage = () => {
     return JSON.parse(item);
   } catch {}
 };
-const fromParams = () => {
+const fromParams = (): SerializedState | undefined => {
   const urlParams = new URLSearchParams(window.location.search);
   const grid = urlParams.get(GRID);
+  if (!grid) return undefined;
   const turn = urlParams.get(TURN);
-  return grid ? { grid, turn } : undefined;
+  const flag = urlParams.get(FLAGGED_CELL);
+  return {
+    grid,
+    turn: turn === Color.red ? Color.red : Color.black,
+    flaggedCell:
+      flag && /^[0-7],[0-7]$/.test(flag)
+        ? { row: Number(flag[0]), column: Number(flag[2]) }
+        : undefined,
+  };
 };
 
 const fetch = (): SerializedState =>
   (window.location.search ? fromParams() : fromLocalStorage()) || defaultSetup;
 
-const persist = ({ grid, turn } = defaultSetup) => {
-  const params = new URLSearchParams();
-  params.set(GRID, grid);
-  params.set(TURN, turn);
-  history.pushState(null, "", `${pathname}?${params.toString()}`);
-  localStorage.setItem(STATE, JSON.stringify({ grid, turn }));
+function queryFor({ grid, turn, flaggedCell }: SerializedState) {
+  const params = new URLSearchParams({ [GRID]: grid, [TURN]: turn });
+  if (flaggedCell) {
+    params.set(FLAGGED_CELL, `${flaggedCell.row},${flaggedCell.column}`);
+  }
+  return params.toString();
+}
+
+const persist = (state: SerializedState) => {
+  history.pushState(null, "", `${pathname}?${queryFor(state)}`);
+  localStorage.setItem(STATE, JSON.stringify(state));
 };
 const reset = () => {
   history.pushState(null, "", pathname);
@@ -38,11 +53,7 @@ const reset = () => {
 };
 
 function compileSharingUrl() {
-  const params = new URLSearchParams();
-  const { grid, turn } = fetch();
-  params.set(GRID, grid);
-  params.set(TURN, turn);
-  return `${href.split("?")[0]}?${params.toString()}`;
+  return `${href.split("?")[0]}?${queryFor(fetch())}`;
 }
 
 export const storageBackend = { fetch, persist, reset, compileSharingUrl };

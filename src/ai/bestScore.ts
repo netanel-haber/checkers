@@ -1,6 +1,7 @@
 import type { BoardState } from "../classes/BoardState";
+import { COMPUTER } from "../consts";
 import { Color } from "../types";
-import { assert, forEachCell, gridValToColor } from "../utils";
+import { forEachCell, gridValToColor } from "../utils";
 
 /** side bonus */
 export const S = 1.5;
@@ -58,28 +59,43 @@ export const calculateScore = ({ grid, turn }: BoardState) => {
   return score;
 };
 
-export function bestScore(state: BoardState, depth: number) {
-  let max = 0;
-  const work = [{ state, depth }];
-  let item: (typeof work)[number] | undefined;
-  while (work.length > 0) {
-    item = work.pop();
-    assert(item);
-    const { state, depth } = item;
-    if (!depth) {
-      const score = calculateScore(state);
-      if (score >= max) max = score;
-      continue;
-    }
-    for (const [, potentialMoves] of state.getAllLegalMovesForColor()) {
-      for (const { updates } of potentialMoves) {
-        work.push({
-          state: state.updatedGrid(updates).updateCurrentTurn(),
-          depth: depth - 1,
-        });
-      }
-    }
+// A win outweighs any board evaluation. Prefer winning in fewer turns.
+const WIN = 10_000;
+
+export function bestScore(
+  state: BoardState,
+  depth: number,
+  alpha = -Infinity,
+  beta = Infinity,
+): number {
+  const maximizing = state.turn === COMPUTER;
+  const moves = state.getAllLegalMovesForColor();
+  if (!moves.length) return maximizing ? -WIN - depth : WIN + depth;
+  if (depth <= 0 && !state.flaggedCell) {
+    const score = calculateScore(state);
+    return maximizing ? score : -score;
   }
 
-  return max;
+  // Count a turn on its first move and always finish the capture sequence.
+  const nextDepth = state.flaggedCell ? depth : depth - 1;
+  let best = maximizing ? -Infinity : Infinity;
+  for (const [start, choices] of moves) {
+    for (const move of choices) {
+      const score = bestScore(
+        state.afterMove(start, move),
+        nextDepth,
+        alpha,
+        beta,
+      );
+      if (maximizing) {
+        best = Math.max(best, score);
+        alpha = Math.max(alpha, best);
+      } else {
+        best = Math.min(best, score);
+        beta = Math.min(beta, best);
+      }
+      if (alpha >= beta) return best;
+    }
+  }
+  return best;
 }
