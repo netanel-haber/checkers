@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 190">
+  <defs>
+    <pattern id="tone" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(30)">
+      <circle cx="2" cy="2" r="1.05" fill="#210e33"/>
+    </pattern>
+    <path id="lead" d="M26 78H19C-6 78 4 50 4 29V23Q4-20 48-20H83Q122-20 122-56V-1050"/>
+    <path id="loop" d="M12 106v49q0 54 52 54h40c70 0 40-58 93-58h210"/>
+    <g id="pin" stroke-width="3">
+      <circle r="8" fill="#ffc44d"/>
+      <circle r="3.5" fill="currentColor" stroke="none"/>
+    </g>
+  </defs>
+  <g id="king" stroke="#210e33" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="#ffcf61">
+    <g fill="none" style="display:var(--leads,none)">
+      <use href="#lead" stroke-width="26"/>
+      <use href="#lead" stroke="#ffbd51" stroke-width="20"/>
+      <use href="#lead" stroke="#e83a56" stroke-width="9"/>
+    </g>
+    <g fill="none" style="display:var(--loop,none)">
+      <use href="#loop" stroke-width="24"/>
+      <use href="#loop" stroke="var(--trim)" stroke-width="18"/>
+      <use href="#loop" stroke="#210e33" stroke-width="9"/>
+      <use href="#loop" stroke="#ffa755" stroke-width="3"/>
+    </g>
+    <path d="M23 78H-240 M10 106H-240" stroke-width="8" style="display:var(--wires,inline)"/>
+    <path d="M23 78H-240 M10 106H-240" stroke="var(--trim)" stroke-width="4" style="display:var(--wires,inline)"/>
+    <!-- The three loops are the back of the helmet. -->
+    <path d="M87 31C42 22 8 49 8 90c0 32 19 61 72 78l32-60Z" fill="currentColor"/>
+    <path d="M62 45C8 56 7 116 56 141" stroke="#ffcd55" stroke-width="6" fill="none"/>
+    <path d="M54 57C19 71 22 111 47 126" stroke="#fff1c4" fill="none"/>
+    <path d="M42 61V49h17V35h19v31M24 106H8v13h27v13h16" fill="none" stroke-width="5"/>
+    <use href="#pin" x="10" y="106"/>
+    <!-- Profile and cheek -->
+    <path d="M60 54l75-8q10 7 5 28l-2 6 28 22-24 4-5 20-41 27-57-44Z" fill="var(--skin)"/>
+    <path d="M73 71l23 15q-3 13 16 15l-10 26-31-7Z" stroke="none" fill="url(#tone)"/>
+    <path d="M138 80l5 18 22 4-23 5-11-6" fill="#210e33" stroke-width="2"/>
+    <path d="M141 82l12 11" stroke="#fff1c4" stroke-width="2"/>
+    <!-- Eye and visor -->
+    <path d="M80 76Q82 52 107 57L150 69 133 82Q115 67 95 79L79 92Z" fill="#210e33"/>
+    <path d="M101 79q16-15 35 2-15 20-35-2Z" fill="#fff3d1" stroke-width="2.8"/>
+    <g style="transform:translate(calc(1px + var(--side,1) * var(--x,0px)),var(--y,1px))" stroke="none">
+      <circle cx="118" cy="80" r="7" fill="#210e33"/>
+      <circle cx="120.5" cy="77.5" r="2.1" fill="#ffedb0"/>
+    </g>
+    <path d="M105 91q10 10 24 3" fill="none" stroke-width="2"/>
+    <path d="M87 69q9-10 22-7l30 9" fill="none" stroke="#ffce56" stroke-width="2"/>
+    <!-- Bevelled beard and swept moustache -->
+    <path d="M44 93l42-14 10 23 36 18 16-1-1 19-58 45-51-30-15-25 31 8Z" fill="currentColor"/>
+    <path d="M32 135l17 13 42 23 45-35m-98-18 52 43 33-24m-64-26 32 38 19-13M83 92l12 40 8-4" fill="none" stroke="#ffbe45" stroke-width="4"/>
+    <path d="M90 171l-1 11M90 161v-6M125 160l-22 17" fill="none"/>
+    <path d="M93 104q12 13 22 12h22l9 11h-32q-12 0-21-8" fill="#ffedc1"/>
+    <path d="M76 106q-1 16 13 16c15 0 17-21 37-21 12 0 17 7 23 14-18-3-22 2-35 6-25 10-43 22-54-3Z" fill="#210e33"/>
+    <path d="M78 123q12 9 29-7t33-6" fill="none" stroke="var(--trim)" stroke-width="4"/>
+    <path d="M95 142l21-10h24l-18 14" fill="#210e33"/>
+    <path d="M113 138h15" fill="none" stroke="#ffd85f" stroke-width="3"/>
+    <!-- Concentric ear and leads -->
+    <circle cx="60" cy="94" r="28" fill="#210e33"/>
+    <circle cx="60" cy="94" r="19" fill="#ffedbf"/>
+    <circle cx="60" cy="94" r="11" fill="currentColor"/>
+    <path d="M60 94H39L23 78H5" fill="none" stroke-width="8"/>
+    <path d="M60 94H39L23 78H5" fill="none" stroke="#ffbc43" stroke-width="3"/>
+    <circle cx="60" cy="94" r="4" fill="#ffdb82" stroke="none"/>
+    <g transform="rotate(-94 60 94)" fill="none" stroke-linecap="butt">
+      <circle cx="60" cy="94" r="24" pathLength="12" stroke-width="6" stroke="var(--trim)" stroke-dasharray=".76 .24"/>
+      <circle cx="60" cy="94" r="24" pathLength="12" stroke-width="7" stroke="#210e33" style="stroke-dasharray:clamp(0,var(--lost,0),12) 12"/>
+    </g>
+    <!-- Crown -->
+    <path d="M38 58L22 17l37 17L84 8l24 25 40-17-13 39-50 11Z" fill="#ffc04b"/>
+    <path d="M38 58l-7-20 54 11 54-13-5 19-49 11Z" fill="currentColor"/>
+    <path d="M41 48l44 9 46-11" stroke="#ffdf91" fill="none" stroke-width="3"/>
+    <path d="M66 34L84 13l19 21-18 21Z" fill="var(--trim)"/>
+    <path d="M77 34l7-9 8 9-7 8Z" fill="#fff0c7" stroke-width="2.5"/>
+    <use href="#pin" x="23" y="18"/>
+    <use href="#pin" x="147" y="17"/>
+    <path d="M16 60h11M111 22l7-11M58 22l-6-12" stroke="#ffbd4f" stroke-width="3"/>
+  </g>
+</svg>
