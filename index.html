@@ -1,136 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="description" content="vanilla JS checkers, author: Netanel Haber">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>vanilla JS checkers</title>
-    <link rel="preload" as="image" href="/red.webp" />
-    <link rel="preload" as="image" href="/black.webp" />
-    <link rel="preload" as="image" href="/red-king.webp" />
-    <link rel="preload" as="image" href="/black-king.webp" />
-    <style>
-        @import url("./src/index.css");
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play checkers against the computer or a friend. By Netanel Haber.">
+  <title>Checkers</title>
+  <link rel="stylesheet" href="/src/index.css">
 </head>
-
 <body>
-    <div id="containerBoard">
-        <div id="board">
-            <table id="table">
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-            </table>
-            <div id="ai-controls">
-                <label>
-                    <input id="ai" checked type="checkbox" name="ai-on" />
-                    AI
-                </label>
-                <div id="slider">
-                    <input list="markers" id="depth" type="range" step="2" min="5" max="9">
-                    <datalist id="markers">
-                        <option value="5"></option>
-                        <option value="7"></option>
-                        <option value="9"></option>
-                    </datalist>
-                </div>
-            </div>
+  <main>
+    <div id="board" role="group" aria-label="Checkers board"></div>
+    <section>
+      <h1 id="portraits">
+        <svg viewBox="0 0 180 190" aria-hidden="true"><use href="./kings.svg#king"/></svg>
+        Checkers
+        <svg viewBox="0 0 180 190" aria-hidden="true"><use href="./kings.svg#king"/></svg>
+      </h1>
+      <header>
+        <img id="turn" alt="">
+        <output id="message"></output>
+        <div id="options">
+          <label><input type="checkbox" id="ai" checked> CPU</label>
+          <input type="range" id="depth" aria-label="Computer search depth" min="5" max="9" step="2" value="5">
+          <output id="level" for="depth"></output>
         </div>
-        <div id="containerTurn"> current turn
-            <div id="turnDiv"></div>
-            <div class="buttons">
-                <button id="reset">Reset</button>
-                <button id="share">Share</button>
-                <button id="undo">Undo ←</button>
-                <button id="redo">Redo →</button>
-            </div>
-        </div>
-        <div id="trailingDiv"></div>
-    </div>
-    <a target="_blank" rel="noopener noreferrer" href="https://github.com/netanel-haber/checkers" id="github">
-        <img id="github-icon" src="/github-icon.webp" />
-    </a>
-    <script type="module" src="/src/main.ts"></script>
+      </header>
+      <nav>
+        <button id="reset">Reset</button>
+        <button id="share">Share</button>
+        <button id="undo" title="Undo (←)">Undo</button>
+        <button id="redo" title="Redo (→)">Redo</button>
+      </nav>
+      <a href="https://github.com/netanel-haber/checkers" target="_blank" rel="noopener noreferrer">
+        <img src="/github-icon.webp" width="24" height="24" alt="GitHub">
+      </a>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
 </body>
-
 </html>
