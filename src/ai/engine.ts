@@ -1,49 +1,37 @@
 import type { BoardState } from "../classes/BoardState";
-import { COMPUTER } from "../consts";
-import type { Move, StateControllers } from "../types";
 
 import { cancelPendingWork, enqueue } from "./workers";
 
-async function bestMove(
-  state: BoardState,
-  depth: number,
-): Promise<Move | undefined> {
-  const moves = state.getAllLegalMovesForColor();
-  const positions = moves.flatMap(([start, choices]) =>
-    choices.map((move) => state.afterMove(start, move)),
-  );
-  if (positions.length <= 1) return positions[0]?.lastMove;
+async function bestPosition(state: BoardState, depth: number) {
+  const positions = state
+    .getAllLegalMovesForColor()
+    .flatMap(([start, choices]) =>
+      choices.map((move) => state.afterMove(start, move)),
+    );
+  if (positions.length <= 1) return positions[0];
 
-  const candidates = await Promise.all(
-    positions.map(async (position) => ({
-      move: position.lastMove,
-      score: await enqueue(position, depth),
-    })),
+  const scores = await Promise.all(
+    positions.map((position) => enqueue(position, depth)),
   );
-  return candidates.reduce((best, next) =>
-    next.score >= best.score ? next : best,
-  ).move;
+  // Keep the original tie-break in favor of the last legal move.
+  return positions[scores.lastIndexOf(Math.max(...scores))];
 }
 
 export const doAiMove = (
   state: BoardState,
-  handleMove: StateControllers["handleMove"],
+  play: (next: BoardState) => void,
   depth: number,
-): VoidFunction | undefined => {
-  if (state.turn !== COMPUTER) return undefined;
+): VoidFunction => {
   let cancelled = false;
   let timer = setTimeout(async () => {
     const start = performance.now();
     try {
-      const move = await bestMove(state, depth);
-      if (cancelled || !move) return;
-      const { finalRow, finalColumn, startRow, startColumn } = move;
+      const next = await bestPosition(state, depth);
+      if (cancelled || !next) return;
       timer = setTimeout(
-        () => {
-          if (!cancelled)
-            handleMove(finalRow, finalColumn, startRow, startColumn);
-        },
+        play,
         Math.max(200 - (performance.now() - start), 0),
+        next,
       );
     } catch (error) {
       if (!cancelled) console.error(error);
