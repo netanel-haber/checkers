@@ -129,11 +129,16 @@ nav :enabled:active {
 }
 #board :enabled:not(:empty) {
   cursor: grab;
+}
+#board :enabled img {
   filter: drop-shadow(1px 2px 2px #290c25a6);
 }
-#board :enabled:active {
+#board :enabled.dragging {
   cursor: grabbing;
   z-index: 1;
+}
+#board .dragging img {
+  will-change: transform;
 }
 .origin {
   box-shadow: inset 0 0 0 3px #f798ec;
