@@ -136,6 +136,8 @@ board.onpointerdown = (start) => {
   const stone = from.querySelector("img");
   if (!stone) return;
   from.setPointerCapture(start.pointerId);
+  // Touch drags can lose :active while the pointer is still captured.
+  from.classList.add("dragging");
   from.onpointermove = (e) => {
     stone.style.translate = `${e.clientX - start.clientX}px ${e.clientY - start.clientY}px`;
   };
@@ -145,8 +147,9 @@ board.onpointerdown = (start) => {
       to.click();
   };
   from.onlostpointercapture = () => {
+    from.classList.remove("dragging");
     stone.style.translate = "";
-    from.onpointermove = from.onpointerup = null;
+    from.onpointermove = from.onpointerup = from.onlostpointercapture = null;
   };
 };
 
