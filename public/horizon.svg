@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 0 800 180" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#ff4699" stop-opacity=".23"/>
+      <stop offset=".14" stop-color="#50105c" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#160f33"/>
+    </linearGradient>
+    <path id="rays" d="M12 0L45 180 M36 0L135 180 M60 0L225 180 M84 0L315 180 M108 0L405 180 M132 0L495 180 M156 0L585 180 M180 0L675 180 M204 0L765 180 M228 0L855 180 M252 0L945 180 M276 0L1035 180 M300 0L1125 180 M324 0L1215 180 M348 0L1305 180 M372 0L1395 180 M396 0L1485 180" vector-effect="non-scaling-stroke"/>
+  </defs>
+  <path fill="url(#dusk)" d="M-400 0H400V180H-400Z"/>
+  <g stroke="#de82ff" opacity=".21">
+    <use href="#rays"/>
+    <use href="#rays" transform="scale(-1 1)"/>
+    <path d="M-400 0H400 M-400 7H400 M-400 17H400 M-400 31H400 M-400 51H400 M-400 79H400 M-400 119H400 M-400 175H400" vector-effect="non-scaling-stroke"/>
+  </g>
+</svg>

@@ -1,37 +1,41 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Play checkers against the computer or a friend. By Netanel Haber.">
-    <title>Checkers</title>
-    <link rel="stylesheet" href="/src/index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play checkers against the computer or a friend. By Netanel Haber.">
+  <title>Checkers</title>
+  <link rel="stylesheet" href="/src/index.css">
 </head>
 <body>
-    <main>
-        <div id="board" role="group" aria-label="Checkers board"></div>
-        <section>
-            <header>
-                <h1>Checkers</h1>
-                <strong id="turn" aria-live="polite"></strong>
-            </header>
-            <div id="options">
-                <label><input type="checkbox" id="ai" checked> Play AI</label>
-                <label>Depth <output id="level" for="depth"></output>
-                    <input type="range" id="depth" min="5" max="9" step="2" value="5">
-                </label>
-            </div>
-            <nav>
-                <button id="undo">Undo</button>
-                <button id="redo">Redo</button>
-                <button id="reset">Reset</button>
-                <button id="share">Share</button>
-                <a href="https://github.com/netanel-haber/checkers" target="_blank" rel="noopener noreferrer">
-                    <img src="/github-icon.webp" width="28" height="28" alt="GitHub">
-                </a>
-            </nav>
-        </section>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+  <main>
+    <div id="board" role="group" aria-label="Checkers board"></div>
+    <section>
+      <h1 id="portraits">
+        <svg viewBox="0 0 180 190" aria-hidden="true"><use href="./kings.svg#king"/></svg>
+        Checkers
+        <svg viewBox="0 0 180 190" aria-hidden="true"><use href="./kings.svg#king"/></svg>
+      </h1>
+      <header>
+        <img id="turn" alt="">
+        <output id="message"></output>
+        <div id="options">
+          <label><input type="checkbox" id="ai" checked> CPU</label>
+          <input type="range" id="depth" aria-label="Computer search depth" min="5" max="9" step="2" value="5">
+          <output id="level" for="depth"></output>
+        </div>
+      </header>
+      <nav>
+        <button id="reset">Reset</button>
+        <button id="share">Share</button>
+        <button id="undo" title="Undo (←)">Undo</button>
+        <button id="redo" title="Redo (→)">Redo</button>
+      </nav>
+      <a href="https://github.com/netanel-haber/checkers" target="_blank" rel="noopener noreferrer">
+        <img src="/github-icon.webp" width="24" height="24" alt="GitHub">
+      </a>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

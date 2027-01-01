@@ -3,7 +3,7 @@ import { BoardState, didColorLose } from "./classes/BoardState";
 import { COMPUTER, EMPTY_VALUE, pieces } from "./consts";
 import { stack } from "./stack";
 import { store } from "./store/store";
-import { defaultSetup, forEachCell } from "./utils";
+import { defaultSetup, forEachCell, gridValToColor } from "./utils";
 
 function element<T extends HTMLElement = HTMLButtonElement>(id: string) {
   const node = document.getElementById(id);
@@ -12,12 +12,14 @@ function element<T extends HTMLElement = HTMLButtonElement>(id: string) {
 }
 
 const board = element<HTMLElement>("board");
+const portraits = element<HTMLElement>("portraits");
 const ai = element<HTMLInputElement>("ai");
 const depth = element<HTMLInputElement>("depth");
+const level = element<HTMLOutputElement>("level");
 const undo = element("undo");
 const redo = element("redo");
-const turn = element<HTMLElement>("turn");
-const level = element<HTMLOutputElement>("level");
+const turn = element<HTMLImageElement>("turn");
+const message = element<HTMLElement>("message");
 
 const cells = Array.from({ length: 64 }, () =>
   board.appendChild(document.createElement("button")),
@@ -28,12 +30,13 @@ let cancelAi: VoidFunction | undefined;
 let noticeTimer: number;
 
 function showTurn() {
-  turn.textContent = state.turn === "red" ? "Red to move" : "Black to move";
+  message.textContent = state.turn === "red" ? "Red’s turn" : "Black’s turn";
+  turn.src = `./${state.turn}.webp`;
 }
 
 function announce(text: string) {
   clearTimeout(noticeTimer);
-  turn.textContent = text;
+  message.textContent = text;
   noticeTimer = window.setTimeout(showTurn, 2500);
 }
 
@@ -60,9 +63,15 @@ function reset() {
   render();
 }
 
+function lookAt(row = 3.5, column = 3.5) {
+  portraits.style.setProperty("--x", `${(column - 3.5) * 1.45}px`);
+  portraits.style.setProperty("--y", `${(row - 3.5) * 0.8}px`);
+}
+
 function render() {
   cancelAi?.();
   const { grid, lastMove } = state;
+  const count = { black: 0, red: 0 };
   showTurn();
   undo.disabled = stack.isEmpty;
   redo.disabled = stack.isEnd;
@@ -71,6 +80,8 @@ function render() {
   forEachCell((row, column) => {
     const cell = square(row, column);
     const piece = grid[row][column];
+    const side = gridValToColor[piece];
+    if (side) count[side]++;
     cell.className = (row + column) % 2 ? "playable" : "";
     cell.disabled = true;
     cell.onpointerenter = cell.onfocus = cell.onclick = null;
@@ -82,10 +93,15 @@ function render() {
       stone.alt = "";
     }
   });
+  portraits.style.setProperty("--black", String(12 - count.black));
+  portraits.style.setProperty("--red", String(12 - count.red));
+  board.ariaLabel = `Checkers board, ${count.black} black and ${count.red} red pieces`;
+  lookAt(lastMove?.finalRow, lastMove?.finalColumn);
   if (lastMove) {
-    const { startRow, startColumn, finalRow, finalColumn } = lastMove;
-    square(startRow, startColumn).classList.add("origin");
-    square(finalRow, finalColumn).classList.add("destination");
+    square(lastMove.startRow, lastMove.startColumn).classList.add("origin");
+    square(lastMove.finalRow, lastMove.finalColumn).classList.add(
+      "destination",
+    );
   }
   if (ai.checked && state.turn === COMPUTER) {
     cancelAi = doAiMove(state, play, depth.valueAsNumber);
@@ -95,10 +111,10 @@ function render() {
     const from = square(start.row, start.column);
     from.disabled = false;
     function select() {
+      lookAt(start.row, start.column);
       for (const cell of cells) if (!cell.firstChild) cell.disabled = true;
       for (const choice of choices) {
-        const { row, column } = choice.finalCell;
-        const to = square(row, column);
+        const to = square(choice.finalCell.row, choice.finalCell.column);
         to.disabled = false;
         to.onclick = () => play(state.afterMove(start, choice));
       }
@@ -112,8 +128,7 @@ function render() {
   }
 }
 
-// Pointer capture keeps the drag alive off the board. The piece ignores
-// hit testing so the browser finds the square underneath it on release.
+// The dragged image ignores hits so the square underneath gets the drop.
 board.onpointerdown = (start) => {
   const from = start.target;
   if (!start.isPrimary || start.button !== 0) return;
@@ -151,8 +166,8 @@ document.onkeydown = (e) => {
   if (e.key === "ArrowLeft") undo.click();
   if (e.key === "ArrowRight") redo.click();
 };
-ai.onchange = depth.onchange = render;
 depth.oninput = () => {
   level.value = depth.value;
 };
+ai.onchange = depth.onchange = render;
 render();
